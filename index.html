@@ -1,0 +1,433 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis PLSV</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #dbeafe, #ede9fe);
+    margin: 0;
+    padding: 20px;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 700px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+h1 {
+    text-align: center;
+    color: #4f46e5;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+.info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+.progress-container {
+    background: #e2e8f0;
+    height: 12px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s;
+}
+
+.question {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.option {
+    display: block;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    padding: 14px;
+    margin: 10px 0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.option:hover {
+    background: #eef2ff;
+    border-color: #6366f1;
+}
+
+.option.correct {
+    background: #dcfce7;
+    border-color: #16a34a;
+}
+
+.option.wrong {
+    background: #fee2e2;
+    border-color: #dc2626;
+}
+
+.option.disabled {
+    pointer-events: none;
+}
+
+.feedback {
+    margin-top: 15px;
+    padding: 14px;
+    border-radius: 10px;
+    display: none;
+    font-weight: bold;
+}
+
+.feedback.correct {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.feedback.wrong {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+button {
+    background: #4f46e5;
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+button:hover {
+    background: #4338ca;
+}
+
+button:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.center {
+    text-align: center;
+}
+
+.result {
+    display: none;
+    text-align: center;
+    padding: 20px;
+}
+
+.result h2 {
+    color: #4f46e5;
+    font-size: 28px;
+}
+
+.score {
+    font-size: 45px;
+    font-weight: bold;
+    color: #16a34a;
+    margin: 20px 0;
+}
+
+@media(max-width:500px) {
+    .container {
+        padding: 20px;
+    }
+
+    .question {
+        font-size: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🧮 Kuis Matematika</h1>
+    <div class="subtitle">
+        Persamaan Linear Satu Variabel (PLSV)
+    </div>
+
+    <div class="info">
+        <span id="questionNumber">Soal 1 dari 10</span>
+        <span id="score">Skor: 0</span>
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="quiz">
+        <div class="question" id="questionText"></div>
+        <div id="options"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="center">
+            <button id="nextButton" onclick="nextQuestion()" disabled>
+                Soal Berikutnya ➜
+            </button>
+        </div>
+    </div>
+
+    <div class="result" id="result">
+        <h2>🎉 Kuis Selesai!</h2>
+        <p>Nilai akhir kamu:</p>
+        <div class="score" id="finalScore"></div>
+        <p id="message"></p>
+        <button onclick="restartQuiz()">🔄 Ulangi Kuis</button>
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+    {
+        question: "1. Tentukan nilai x dari 2x + 5 = 17",
+        options: ["x = 5", "x = 6", "x = 7", "x = 8"],
+        answer: 1,
+        explanation: "2x + 5 = 17 → 2x = 12 → x = 6"
+    },
+    {
+        question: "2. Nilai x dari 3x - 7 = 11 adalah ...",
+        options: ["x = 4", "x = 5", "x = 6", "x = 7"],
+        answer: 2,
+        explanation: "3x - 7 = 11 → 3x = 18 → x = 6"
+    },
+    {
+        question: "3. Penyelesaian dari 5(x - 2) = 20 adalah ...",
+        options: ["x = 4", "x = 5", "x = 6", "x = 7"],
+        answer: 2,
+        explanation: "5(x - 2) = 20 → x - 2 = 4 → x = 6"
+    },
+    {
+        question: "4. Nilai x yang memenuhi x/4 + 3 = 8 adalah ...",
+        options: ["x = 12", "x = 16", "x = 18", "x = 20"],
+        answer: 3,
+        explanation: "x/4 + 3 = 8 → x/4 = 5 → x = 20"
+    },
+    {
+        question: "5. Tentukan x dari 7x + 2 = 30",
+        options: ["x = 2", "x = 3", "x = 4", "x = 5"],
+        answer: 2,
+        explanation: "7x + 2 = 30 → 7x = 28 → x = 4"
+    },
+    {
+        question: "6. Penyelesaian dari 2(x + 3) = 18 adalah ...",
+        options: ["x = 3", "x = 5", "x = 6", "x = 9"],
+        answer: 2,
+        explanation: "2(x + 3) = 18 → x + 3 = 9 → x = 6"
+    },
+    {
+        question: "7. Nilai x dari 4x - 5 = 3x + 9 adalah ...",
+        options: ["x = 9", "x = 12", "x = 13", "x = 14"],
+        answer: 3,
+        explanation: "4x - 5 = 3x + 9 → x = 14"
+    },
+    {
+        question: "8. Tentukan penyelesaian 5x + 10 = 2x + 25",
+        options: ["x = 3", "x = 4", "x = 5", "x = 6"],
+        answer: 2,
+        explanation: "5x + 10 = 2x + 25 → 3x = 15 → x = 5"
+    },
+    {
+        question: "9. Nilai x dari 3(x - 1) + 2 = 14 adalah ...",
+        options: ["x = 3", "x = 4", "x = 5", "x = 6"],
+        answer: 2,
+        explanation: "3(x - 1) + 2 = 14 → 3x - 1 = 14 → 3x = 15 → x = 5"
+    },
+    {
+        question: "10. Penyelesaian dari 2x + 8 = x + 19 adalah ...",
+        options: ["x = 9", "x = 10", "x = 11", "x = 12"],
+        answer: 2,
+        explanation: "2x + 8 = x + 19 → x = 11"
+    }
+];
+
+let currentQuestion = 0;
+let totalScore = 0;
+let answered = false;
+
+function loadQuestion() {
+
+    answered = false;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionText").textContent = q.question;
+    document.getElementById("questionNumber").textContent =
+        `Soal ${currentQuestion + 1} dari ${questions.length}`;
+
+    document.getElementById("score").textContent =
+        `Skor: ${totalScore}`;
+
+    document.getElementById("progressBar").style.width =
+        (currentQuestion / questions.length * 100) + "%";
+
+    document.getElementById("feedback").style.display = "none";
+
+    document.getElementById("nextButton").disabled = true;
+
+    document.getElementById("nextButton").textContent =
+        currentQuestion === questions.length - 1
+        ? "Lihat Hasil 🏆"
+        : "Soal Berikutnya ➜";
+
+    const optionsContainer = document.getElementById("options");
+    optionsContainer.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "option";
+        button.textContent = String.fromCharCode(65 + index) + ". " + option;
+        button.style.width = "100%";
+        button.style.textAlign = "left";
+        button.style.color = "#1e293b";
+        button.style.marginTop = "10px";
+
+        button.onclick = () => selectAnswer(index, button);
+
+        optionsContainer.appendChild(button);
+    });
+}
+
+function selectAnswer(index, selectedButton) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const q = questions[currentQuestion];
+    const buttons = document.querySelectorAll(".option");
+    const feedback = document.getElementById("feedback");
+
+    buttons.forEach(button => button.classList.add("disabled"));
+
+    if (index === q.answer) {
+
+        totalScore += 10;
+
+        selectedButton.classList.add("correct");
+
+        feedback.className = "feedback correct";
+        feedback.innerHTML =
+            "✅ Jawaban benar!<br>" + q.explanation;
+
+    } else {
+
+        selectedButton.classList.add("wrong");
+        buttons[q.answer].classList.add("correct");
+
+        feedback.className = "feedback wrong";
+        feedback.innerHTML =
+            "❌ Jawaban belum tepat.<br>" +
+            "Jawaban yang benar: " +
+            q.options[q.answer] + "<br>" +
+            q.explanation;
+    }
+
+    feedback.style.display = "block";
+
+    document.getElementById("score").textContent =
+        "Skor: " + totalScore;
+
+    document.getElementById("nextButton").disabled = false;
+}
+
+function nextQuestion() {
+
+    if (!answered) return;
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+
+        loadQuestion();
+
+    } else {
+
+        showResult();
+    }
+}
+
+function showResult() {
+
+    document.getElementById("quiz").style.display = "none";
+
+    document.getElementById("progressBar").style.width = "100%";
+
+    document.getElementById("result").style.display = "block";
+
+    document.getElementById("finalScore").textContent =
+        totalScore;
+
+    let message = "";
+
+    if (totalScore === 100) {
+        message = "🌟 Luar biasa! Kamu menguasai PLSV dengan sangat baik!";
+    } else if (totalScore >= 80) {
+        message = "👏 Hebat! Pemahamanmu tentang PLSV sudah sangat baik.";
+    } else if (totalScore >= 60) {
+        message = "👍 Bagus! Terus berlatih agar semakin mahir.";
+    } else if (totalScore >= 40) {
+        message = "💪 Tetap semangat! Pelajari kembali cara menyelesaikan PLSV.";
+    } else {
+        message = "📚 Jangan menyerah! Yuk, belajar lagi dan coba ulangi.";
+    }
+
+    document.getElementById("message").textContent = message;
+}
+
+function restartQuiz() {
+
+    currentQuestion = 0;
+    totalScore = 0;
+    answered = false;
+
+    document.getElementById("quiz").style.display = "block";
+    document.getElementById("result").style.display = "none";
+
+    loadQuestion();
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
